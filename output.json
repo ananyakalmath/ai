@@ -1,0 +1,224 @@
+{
+  "orders": [
+    {
+      "ref": "O1",
+      "customer": "Anjali",
+      "items": "1kg chocolate truffle (10% off)",
+      "date": "Thu 17 Dec",
+      "fulfillment": "pickup",
+      "status": "CANCELLED",
+      "note": "Cancelled by customer."
+    },
+    {
+      "ref": "O2",
+      "customer": "Rohit",
+      "items": "0.5kg red velvet (eggless); 12 cupcakes",
+      "date": "Fri 18 Dec",
+      "fulfillment": "delivery (HSR)",
+      "status": "CONFIRMED",
+      "note": "Updated cupcake qty to 12 per msg #6."
+    },
+    {
+      "ref": "O3",
+      "customer": "Kavya",
+      "items": "2kg chocolate truffle (10% off); 12 brownies (10% off)",
+      "date": "Thu 17 Dec",
+      "fulfillment": "delivery (Jayanagar 4th block)",
+      "status": "CONFIRMED",
+      "note": ""
+    },
+    {
+      "ref": "O4",
+      "customer": "Imran",
+      "items": "1.5kg red velvet",
+      "date": "Thu 17 Dec",
+      "fulfillment": "pickup",
+      "status": "CONFIRMED",
+      "note": ""
+    },
+    {
+      "ref": "O5",
+      "customer": "Divya",
+      "items": "3 cookie jar(s); 10 cupcakes",
+      "date": "Sat 19 Dec",
+      "fulfillment": "delivery (Koramangala)",
+      "status": "CONFIRMED",
+      "note": ""
+    },
+    {
+      "ref": "O6",
+      "customer": "Kiran",
+      "items": "1kg chocolate truffle",
+      "date": "Wed 16 Dec",
+      "fulfillment": "delivery",
+      "status": "REJECTED",
+      "note": "Same-day order: needs 24h notice."
+    },
+    {
+      "ref": "O7",
+      "customer": "Divya",
+      "items": "3 cookie jar(s); 10 cupcakes",
+      "date": "Sat 19 Dec",
+      "fulfillment": "delivery (Koramangala)",
+      "status": "PENDING_DUPLICATE",
+      "note": "Looks identical to O5 from the same customer."
+    }
+  ],
+  "bills": {
+    "rows": [
+      {
+        "ref": "O2",
+        "customer": "Rohit",
+        "bill": 1145.0,
+        "paid": 0.0,
+        "due": 1145.0
+      },
+      {
+        "ref": "O3",
+        "customer": "Kavya",
+        "bill": 2088.0,
+        "paid": 1000.0,
+        "due": 1088.0
+      },
+      {
+        "ref": "O4",
+        "customer": "Imran",
+        "bill": 1425.0,
+        "paid": 0.0,
+        "due": 1425.0
+      },
+      {
+        "ref": "O5",
+        "customer": "Divya",
+        "bill": 1520.0,
+        "paid": 0.0,
+        "due": 1520.0
+      }
+    ],
+    "total_revenue": 6178.0,
+    "total_paid": 1000.0,
+    "total_due": 5178.0
+  },
+  "baking_plan": [
+    {
+      "date": "Thu 17 Dec",
+      "cake_kg": 3.5,
+      "limit": 4.0,
+      "within_limit": true,
+      "cakes": [
+        "2kg chocolate truffle - Kavya (O3)",
+        "1.5kg red velvet - Imran (O4)"
+      ],
+      "other": [
+        "12 brownies - Kavya (O3)"
+      ]
+    },
+    {
+      "date": "Fri 18 Dec",
+      "cake_kg": 0.5,
+      "limit": 4.0,
+      "within_limit": true,
+      "cakes": [
+        "0.5kg red velvet (eggless) - Rohit (O2)"
+      ],
+      "other": [
+        "12 cupcakes - Rohit (O2)"
+      ]
+    },
+    {
+      "date": "Sat 19 Dec",
+      "cake_kg": 0.0,
+      "limit": 4.0,
+      "within_limit": true,
+      "cakes": [],
+      "other": [
+        "3 cookie jar(s) - Divya (O5)",
+        "10 cupcakes - Divya (O5)"
+      ]
+    }
+  ],
+  "replies": [
+    {
+      "from": "Farhan",
+      "msg_id": 3,
+      "priority": "HIGH",
+      "reason": "Order details not specified (\"same as last time\" -- no order history on file)",
+      "draft": "Hi Farhan, could you remind me what you'd like? I don't have your last order on file yet."
+    },
+    {
+      "from": "Kiran",
+      "msg_id": 10,
+      "priority": "HIGH",
+      "reason": "Same-day order violates 24h notice rule",
+      "draft": "Hi Kiran, sorry I need at least 24 hours' notice so I can't do today. Earliest I can delivery/pickup is tomorrow (Thu 17) -- shall I book that instead?"
+    },
+    {
+      "from": "Divya",
+      "msg_id": 11,
+      "priority": "HIGH",
+      "reason": "Possible duplicate order (same as O5)",
+      "draft": "Hi Divya, I already have this exact order booked (O5). Did you want to place it again (2x), or was this message a repeat by mistake?"
+    },
+    {
+      "from": "Sneha",
+      "msg_id": 5,
+      "priority": "MED",
+      "reason": "Customer question needs a policy answer",
+      "draft": "Hi Sneha, I don't offer gluten-free items right now, sorry! Happy to let you know if that changes."
+    },
+    {
+      "from": "Rohit",
+      "msg_id": 2,
+      "priority": "LOW",
+      "reason": "Order confirmation (courtesy)",
+      "order_ref": "O2",
+      "draft": "Hi Rohit, confirmed: 0.5kg red velvet (eggless) - Rs525; 6 cupcakes - Rs270. +Rs80 delivery. Total Rs875, for Fri 18 Dec (delivery to HSR). (O2)"
+    },
+    {
+      "from": "Kavya",
+      "msg_id": 4,
+      "priority": "LOW",
+      "reason": "Order confirmation (courtesy)",
+      "order_ref": "O3",
+      "draft": "Hi Kavya, confirmed: 2kg chocolate truffle (10% off) - Rs1440; 12 brownies (10% off) - Rs648. free delivery. Total Rs2088, for Thu 17 Dec (delivery to Jayanagar 4th block). (O3)"
+    },
+    {
+      "from": "Rohit",
+      "msg_id": 6,
+      "priority": "LOW",
+      "reason": "Order updated (courtesy confirmation)",
+      "order_ref": "O2",
+      "draft": "Sure Rohit, updated to 12 cupcakes. Hi Rohit, confirmed: 0.5kg red velvet (eggless) - Rs525; 12 cupcakes - Rs540. +Rs80 delivery. Total Rs1145, for Fri 18 Dec (delivery to HSR). (O2)"
+    },
+    {
+      "from": "Imran",
+      "msg_id": 7,
+      "priority": "LOW",
+      "reason": "Order confirmation (courtesy)",
+      "order_ref": "O4",
+      "draft": "Hi Imran, confirmed: 1.5kg red velvet - Rs1425. pickup, no delivery fee. Total Rs1425, for Thu 17 Dec (pickup). (O4)"
+    },
+    {
+      "from": "Divya",
+      "msg_id": 8,
+      "priority": "LOW",
+      "reason": "Order confirmation (courtesy)",
+      "order_ref": "O5",
+      "draft": "Hi Divya, confirmed: 3 cookie jar(s) - Rs1050; 10 cupcakes - Rs470. free delivery. Total Rs1520, for Sat 19 Dec (delivery to Koramangala). (O5)"
+    },
+    {
+      "from": "Anjali",
+      "msg_id": 9,
+      "priority": "LOW",
+      "reason": "Cancellation (courtesy confirmation)",
+      "draft": "No problem Anjali, your order (O1) is cancelled. No charge."
+    },
+    {
+      "from": "Kavya",
+      "msg_id": 12,
+      "priority": "LOW",
+      "reason": "Payment acknowledgement (courtesy)",
+      "draft": "Got it Kavya, Rs 1000 received via GPay. Balance due: Rs 1088."
+    }
+  ]
+}

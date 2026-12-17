@@ -1,0 +1,448 @@
+<title>Evening Bake Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#FAF6F2;
+    --surface:#FFFFFF;
+    --surface-2:#F2E9E1;
+    --border:#E4D6CB;
+    --ink:#2B2119;
+    --ink-muted:#7A685F;
+    --accent:#7A2E3B;
+    --accent-ink:#ffffff;
+    --accent-soft:#F4DEE1;
+    --gold:#A9761F;
+    --gold-soft:#F1E2C4;
+    --good:#3F7A4E;
+    --good-soft:#DEEBDF;
+    --warn:#B2690E;
+    --warn-soft:#F6E3C6;
+    --crit:#AD3327;
+    --crit-soft:#F6DCD8;
+    --neutral-chip:#E6DED6;
+    --neutral-chip-ink:#6B5D53;
+    --shadow: 0 1px 2px rgba(43,33,25,0.06), 0 6px 20px -10px rgba(43,33,25,0.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#19130F;
+      --surface:#231B16;
+      --surface-2:#2C231D;
+      --border:#3C2F27;
+      --ink:#F2E6DC;
+      --ink-muted:#B6A398;
+      --accent:#E08C99;
+      --accent-ink:#2B1013;
+      --accent-soft:#3A1F24;
+      --gold:#E0B25C;
+      --gold-soft:#3A2E16;
+      --good:#6FBE82;
+      --good-soft:#1E2E20;
+      --warn:#E0A23D;
+      --warn-soft:#3A2B12;
+      --crit:#E27E72;
+      --crit-soft:#3A1F1B;
+      --neutral-chip:#39312B;
+      --neutral-chip-ink:#B6A398;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 20px -10px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#19130F;
+    --surface:#231B16;
+    --surface-2:#2C231D;
+    --border:#3C2F27;
+    --ink:#F2E6DC;
+    --ink-muted:#B6A398;
+    --accent:#E08C99;
+    --accent-ink:#2B1013;
+    --accent-soft:#3A1F24;
+    --gold:#E0B25C;
+    --gold-soft:#3A2E16;
+    --good:#6FBE82;
+    --good-soft:#1E2E20;
+    --warn:#E0A23D;
+    --warn-soft:#3A2B12;
+    --crit:#E27E72;
+    --crit-soft:#3A1F1B;
+    --neutral-chip:#39312B;
+    --neutral-chip-ink:#B6A398;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 20px -10px rgba(0,0,0,0.5);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Work Sans", ui-sans-serif, system-ui, sans-serif;
+    padding:0 20px;
+    padding-block:28px 60px;
+    max-width:1120px;
+    margin:0 auto;
+  }
+  h1,h2,h3{font-family:"Roboto Slab", ui-serif, Georgia, serif; text-wrap:balance; margin:0;}
+  .mono{font-family:"IBM Plex Mono", ui-monospace, monospace; font-variant-numeric:tabular-nums;}
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end;
+    gap:16px; padding-bottom:22px; border-bottom:2px solid var(--ink);
+    margin-bottom:28px;
+  }
+  .eyebrow{
+    font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--accent); font-weight:600;
+  }
+  .masthead h1{font-size:clamp(1.7rem,4vw,2.5rem); color:var(--ink); font-weight:700; margin-top:4px;}
+  .masthead .meta{color:var(--ink-muted); font-size:0.88rem; margin-top:6px; max-width:52ch;}
+  .run-badge{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:10px 14px; font-size:0.78rem; color:var(--ink-muted); box-shadow:var(--shadow);
+    white-space:nowrap;
+  }
+  .run-badge b{color:var(--ink); font-family:"IBM Plex Mono",monospace;}
+
+  section{margin-bottom:40px;}
+  .section-head{display:flex; align-items:baseline; gap:10px; margin-bottom:14px;}
+  .section-head h2{font-size:1.25rem; font-weight:600;}
+  .section-head .count{color:var(--ink-muted); font-size:0.85rem;}
+
+  /* ---------- KPI strip ---------- */
+  .kpi-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px;
+  }
+  .kpi{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .kpi .label{font-size:0.76rem; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em;}
+  .kpi .value{font-family:"IBM Plex Mono",monospace; font-size:1.6rem; font-weight:600; margin-top:6px; color:var(--ink);}
+  .kpi .sub{font-size:0.8rem; color:var(--ink-muted); margin-top:4px;}
+  .kpi.accent .value{color:var(--accent);}
+  .kpi.warn .value{color:var(--warn);}
+
+  /* ---------- baking plan ---------- */
+  .day-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px;}
+  .day-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:12px;
+  }
+  .day-card h3{font-size:1.05rem;}
+  .gauge-row{display:flex; align-items:center; gap:10px;}
+  .gauge-track{flex:1; height:10px; border-radius:999px; background:var(--surface-2); position:relative; overflow:hidden;}
+  .gauge-fill{height:100%; border-radius:999px; background:var(--gold);}
+  .gauge-label{font-family:"IBM Plex Mono",monospace; font-size:0.82rem; color:var(--ink-muted); white-space:nowrap;}
+  .item-list{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px;}
+  .item-list li{font-size:0.86rem; display:flex; gap:8px; align-items:baseline;}
+  .item-list li .dot{width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; margin-top:5px;}
+  .item-list li.other .dot{background:var(--gold);}
+  .item-list .ref{color:var(--ink-muted); font-family:"IBM Plex Mono",monospace; font-size:0.78rem;}
+
+  /* ---------- tables ---------- */
+  .table-wrap{overflow-x:auto; border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow);}
+  table{width:100%; border-collapse:collapse; background:var(--surface); font-size:0.88rem; min-width:620px;}
+  th{
+    text-align:left; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--ink-muted); font-weight:600; padding:10px 14px; background:var(--surface-2);
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  td{padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td.num, th.num{text-align:right; font-family:"IBM Plex Mono",monospace;}
+  tr.total td{font-weight:600; background:var(--surface-2);}
+  .ref-tag{font-family:"IBM Plex Mono",monospace; font-size:0.78rem; color:var(--ink-muted);}
+
+  .chip{
+    display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.72rem;
+    font-weight:600; letter-spacing:0.02em; white-space:nowrap;
+  }
+  .chip.confirmed{background:var(--good-soft); color:var(--good);}
+  .chip.cancelled{background:var(--neutral-chip); color:var(--neutral-chip-ink);}
+  .chip.rejected{background:var(--crit-soft); color:var(--crit);}
+  .chip.pending{background:var(--warn-soft); color:var(--warn);}
+  .note{font-size:0.78rem; color:var(--ink-muted); margin-top:3px;}
+
+  /* ---------- replies ---------- */
+  .reply-group{margin-bottom:18px;}
+  .reply-group:last-child{margin-bottom:0;}
+  .reply-group-label{
+    font-size:0.74rem; text-transform:uppercase; letter-spacing:0.08em; font-weight:700;
+    margin-bottom:10px; display:flex; align-items:center; gap:8px;
+  }
+  .reply-group-label.high{color:var(--crit);}
+  .reply-group-label.med{color:var(--warn);}
+  .reply-group-label.low{color:var(--ink-muted);}
+  .reply-cards{display:flex; flex-direction:column; gap:10px;}
+  .reply-card{
+    background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--border);
+    border-radius:10px; padding:14px 16px; box-shadow:var(--shadow);
+  }
+  .reply-card.high{border-left-color:var(--crit);}
+  .reply-card.med{border-left-color:var(--warn);}
+  .reply-card.low{border-left-color:var(--good);}
+  .reply-top{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+  .reply-who{font-weight:600;}
+  .reply-reason{color:var(--ink-muted); font-size:0.84rem;}
+  .reply-draft{
+    background:var(--surface-2); border-radius:8px; padding:10px 12px; font-size:0.88rem;
+    display:flex; justify-content:space-between; gap:12px; align-items:flex-start;
+  }
+  .reply-draft p{margin:0; flex:1;}
+  .copy-btn{
+    flex:none; border:1px solid var(--border); background:var(--surface); color:var(--ink-muted);
+    font-family:"Work Sans",sans-serif; font-size:0.74rem; font-weight:600; border-radius:6px;
+    padding:5px 9px; cursor:pointer;
+  }
+  .copy-btn:hover{color:var(--accent); border-color:var(--accent);}
+  .copy-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  footer{
+    border-top:1px solid var(--border); margin-top:44px; padding-top:18px;
+    font-size:0.82rem; color:var(--ink-muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px;
+  }
+  footer code{font-family:"IBM Plex Mono",monospace; background:var(--surface-2); padding:1px 6px; border-radius:5px;}
+
+  @media (prefers-reduced-motion: no-preference){
+    .kpi,.day-card,.reply-card{transition:transform .15s ease;}
+  }
+</style>
+
+<header class="masthead">
+  <div>
+    <div class="eyebrow">Solopreneur OS &middot; Meera's Home Bakery, Bengaluru</div>
+    <h1>Evening Bake Ledger</h1>
+    <p class="meta">Every WhatsApp order from today, turned into tomorrow's bake plan, bills, and the replies still waiting on you &mdash; regenerated fresh each time new messages come in.</p>
+  </div>
+  <div class="run-badge">Processed through <b>Wed 16 Dec, 16:10</b><br>12 messages &middot; 7 orders opened</div>
+</header>
+
+<section>
+  <div class="section-head"><h2>Tonight at a glance</h2></div>
+  <div class="kpi-grid">
+    <div class="kpi accent">
+      <div class="label">Confirmed revenue</div>
+      <div class="value">&#8377;6,178</div>
+      <div class="sub">across 4 active orders</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Collected so far</div>
+      <div class="value">&#8377;1,000</div>
+      <div class="sub">Kavya's GPay advance</div>
+    </div>
+    <div class="kpi warn">
+      <div class="label">Still due</div>
+      <div class="value">&#8377;5,178</div>
+      <div class="sub">collect on pickup / delivery</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Replies waiting</div>
+      <div class="value">3 <span style="font-size:1rem;color:var(--ink-muted);">urgent</span></div>
+      <div class="sub">+ 1 question, 8 courtesy texts</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Busiest bake day</div>
+      <div class="value">3.5 <span style="font-size:1rem;">/ 4kg</span></div>
+      <div class="sub">Thu 17 Dec &mdash; 87% of oven cap</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-head"><h2>Baking plan</h2><span class="count">4kg cake ceiling per day</span></div>
+  <div class="day-grid">
+    <div class="day-card">
+      <h3>Thu 17 Dec</h3>
+      <div class="gauge-row">
+        <div class="gauge-track"><div class="gauge-fill" style="width:87.5%"></div></div>
+        <span class="gauge-label">3.5 / 4 kg</span>
+      </div>
+      <ul class="item-list">
+        <li><span class="dot"></span>2kg chocolate truffle &mdash; Kavya <span class="ref">(O3)</span></li>
+        <li><span class="dot"></span>1.5kg red velvet &mdash; Imran <span class="ref">(O4)</span></li>
+        <li class="other"><span class="dot"></span>12 brownies &mdash; Kavya <span class="ref">(O3)</span></li>
+      </ul>
+    </div>
+    <div class="day-card">
+      <h3>Fri 18 Dec</h3>
+      <div class="gauge-row">
+        <div class="gauge-track"><div class="gauge-fill" style="width:12.5%"></div></div>
+        <span class="gauge-label">0.5 / 4 kg</span>
+      </div>
+      <ul class="item-list">
+        <li><span class="dot"></span>0.5kg red velvet, eggless &mdash; Rohit <span class="ref">(O2)</span></li>
+        <li class="other"><span class="dot"></span>12 cupcakes (2 boxes of 6) &mdash; Rohit <span class="ref">(O2)</span></li>
+      </ul>
+    </div>
+    <div class="day-card">
+      <h3>Sat 19 Dec</h3>
+      <div class="gauge-row">
+        <div class="gauge-track"><div class="gauge-fill" style="width:0%"></div></div>
+        <span class="gauge-label">0 / 4 kg</span>
+      </div>
+      <ul class="item-list">
+        <li class="other"><span class="dot"></span>3 cookie jars &mdash; Divya <span class="ref">(O5)</span></li>
+        <li class="other"><span class="dot"></span>10 cupcakes (1 box + 4 singles) &mdash; Divya <span class="ref">(O5)</span></li>
+      </ul>
+      <div class="note">A second, identical Divya order (O7) is on hold &mdash; see replies below before doubling this batch.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-head"><h2>Order table</h2><span class="count">7 orders opened today</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Ref</th><th>Customer</th><th>Items</th><th>For</th><th>Fulfillment</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="ref-tag">O1</td><td>Anjali</td>
+          <td>1kg chocolate truffle <span class="note" style="margin:0;">(10% repeat discount)</span></td>
+          <td>Thu 17 Dec</td><td>Pickup</td>
+          <td><span class="chip cancelled">Cancelled</span><div class="note">Customer cancelled, 13:05</div></td>
+        </tr>
+        <tr>
+          <td class="ref-tag">O2</td><td>Rohit</td>
+          <td>0.5kg red velvet, eggless + 12 cupcakes</td>
+          <td>Fri 18 Dec</td><td>Delivery &middot; HSR</td>
+          <td><span class="chip confirmed">Confirmed</span><div class="note">Cupcakes revised 6&rarr;12, 11:10</div></td>
+        </tr>
+        <tr>
+          <td class="ref-tag">O3</td><td>Kavya</td>
+          <td>2kg chocolate truffle + 12 brownies <span class="note" style="margin:0;">(10% off)</span></td>
+          <td>Thu 17 Dec</td><td>Delivery &middot; Jayanagar 4th Blk</td>
+          <td><span class="chip confirmed">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td class="ref-tag">O4</td><td>Imran</td>
+          <td>1.5kg red velvet</td>
+          <td>Thu 17 Dec</td><td>Pickup</td>
+          <td><span class="chip confirmed">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td class="ref-tag">O5</td><td>Divya</td>
+          <td>3 cookie jars + 10 cupcakes</td>
+          <td>Sat 19 Dec</td><td>Delivery &middot; Koramangala</td>
+          <td><span class="chip confirmed">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td class="ref-tag">O6</td><td>Kiran</td>
+          <td>1kg chocolate cake</td>
+          <td>Wed 16 Dec (today)</td><td>Delivery</td>
+          <td><span class="chip rejected">Rejected</span><div class="note">Same-day &mdash; needs 24h notice</div></td>
+        </tr>
+        <tr>
+          <td class="ref-tag">O7</td><td>Divya</td>
+          <td>3 cookie jars + 10 cupcakes</td>
+          <td>Sat 19 Dec</td><td>Delivery &middot; Koramangala</td>
+          <td><span class="chip pending">On hold</span><div class="note">Identical to O5 &mdash; confirm before baking twice</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="section-head"><h2>Bills &amp; dues</h2><span class="count">confirmed orders only</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Ref</th><th>Customer</th><th class="num">Bill</th><th class="num">Paid</th><th class="num">Due</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="ref-tag">O2</td><td>Rohit</td><td class="num">&#8377;1,145</td><td class="num">&#8377;0</td><td class="num">&#8377;1,145</td></tr>
+        <tr><td class="ref-tag">O3</td><td>Kavya</td><td class="num">&#8377;2,088</td><td class="num">&#8377;1,000</td><td class="num">&#8377;1,088</td></tr>
+        <tr><td class="ref-tag">O4</td><td>Imran</td><td class="num">&#8377;1,425</td><td class="num">&#8377;0</td><td class="num">&#8377;1,425</td></tr>
+        <tr><td class="ref-tag">O5</td><td>Divya</td><td class="num">&#8377;1,520</td><td class="num">&#8377;0</td><td class="num">&#8377;1,520</td></tr>
+        <tr class="total"><td colspan="2">Total</td><td class="num">&#8377;6,178</td><td class="num">&#8377;1,000</td><td class="num">&#8377;5,178</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="section-head"><h2>Replies needed</h2><span class="count">12 messages, grouped by urgency</span></div>
+
+  <div class="reply-group">
+    <div class="reply-group-label high">&#9888; Needs a decision &mdash; reply before you bake</div>
+    <div class="reply-cards">
+      <div class="reply-card high">
+        <div class="reply-top"><span class="reply-who">Farhan &middot; #3, 09:40</span><span class="reply-reason">"Same as last time" &mdash; no order on file for him yet</span></div>
+        <div class="reply-draft"><p>Hi Farhan, could you remind me what you'd like? I don't have your last order on file yet.</p><button class="copy-btn" data-copy="Hi Farhan, could you remind me what you'd like? I don't have your last order on file yet.">Copy</button></div>
+      </div>
+      <div class="reply-card high">
+        <div class="reply-top"><span class="reply-who">Kiran &middot; #10, 14:30</span><span class="reply-reason">Wanted same-day delivery &mdash; breaks the 24h rule</span></div>
+        <div class="reply-draft"><p>Hi Kiran, sorry I need at least 24 hours' notice so I can't do today. Earliest I can deliver/pickup is tomorrow (Thu 17) &mdash; shall I book that instead?</p><button class="copy-btn" data-copy="Hi Kiran, sorry I need at least 24 hours' notice so I can't do today. Earliest I can deliver/pickup is tomorrow (Thu 17) - shall I book that instead?">Copy</button></div>
+      </div>
+      <div class="reply-card high">
+        <div class="reply-top"><span class="reply-who">Divya &middot; #11, 15:00</span><span class="reply-reason">Sent the exact same order as #8 &mdash; likely a repeat message</span></div>
+        <div class="reply-draft"><p>Hi Divya, I already have this exact order booked (O5). Did you want to place it again (2x), or was this message a repeat by mistake?</p><button class="copy-btn" data-copy="Hi Divya, I already have this exact order booked (O5). Did you want to place it again (2x), or was this message a repeat by mistake?">Copy</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reply-group">
+    <div class="reply-group-label med">&#9679; Question to answer</div>
+    <div class="reply-cards">
+      <div class="reply-card med">
+        <div class="reply-top"><span class="reply-who">Sneha &middot; #5, 10:30</span><span class="reply-reason">Asked about a gluten-free option</span></div>
+        <div class="reply-draft"><p>Hi Sneha, I don't offer gluten-free items right now, sorry! Happy to let you know if that changes.</p><button class="copy-btn" data-copy="Hi Sneha, I don't offer gluten-free items right now, sorry! Happy to let you know if that changes.">Copy</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reply-group">
+    <div class="reply-group-label low">&#10003; Courtesy confirmations &mdash; ready to send as-is</div>
+    <div class="reply-cards">
+      <div class="reply-card low">
+        <div class="reply-top"><span class="reply-who">Rohit &middot; #2</span><span class="reply-reason">Order confirmation</span></div>
+        <div class="reply-draft"><p>Hi Rohit, confirmed: 0.5kg red velvet (eggless) &mdash; &#8377;525; 6 cupcakes &mdash; &#8377;270. +&#8377;80 delivery. Total &#8377;875, for Fri 18 Dec (delivery to HSR). (O2)</p><button class="copy-btn" data-copy="Hi Rohit, confirmed: 0.5kg red velvet (eggless) - Rs525; 6 cupcakes - Rs270. +Rs80 delivery. Total Rs875, for Fri 18 Dec (delivery to HSR). (O2)">Copy</button></div>
+      </div>
+      <div class="reply-card low">
+        <div class="reply-top"><span class="reply-who">Kavya &middot; #4</span><span class="reply-reason">Order confirmation</span></div>
+        <div class="reply-draft"><p>Hi Kavya, confirmed: 2kg chocolate truffle (10% off) &mdash; &#8377;1,440; 12 brownies (10% off) &mdash; &#8377;648. Free delivery. Total &#8377;2,088, for Thu 17 Dec (delivery to Jayanagar 4th Block). (O3)</p><button class="copy-btn" data-copy="Hi Kavya, confirmed: 2kg chocolate truffle (10% off) - Rs1440; 12 brownies (10% off) - Rs648. Free delivery. Total Rs2088, for Thu 17 Dec (delivery to Jayanagar 4th Block). (O3)">Copy</button></div>
+      </div>
+      <div class="reply-card low">
+        <div class="reply-top"><span class="reply-who">Rohit &middot; #6</span><span class="reply-reason">Cupcake qty updated to 12</span></div>
+        <div class="reply-draft"><p>Sure Rohit, updated to 12 cupcakes. Confirmed: 0.5kg red velvet (eggless) &mdash; &#8377;525; 12 cupcakes &mdash; &#8377;540. +&#8377;80 delivery. New total &#8377;1,145, for Fri 18 Dec (delivery to HSR). (O2)</p><button class="copy-btn" data-copy="Sure Rohit, updated to 12 cupcakes. Confirmed: 0.5kg red velvet (eggless) - Rs525; 12 cupcakes - Rs540. +Rs80 delivery. New total Rs1145, for Fri 18 Dec (delivery to HSR). (O2)">Copy</button></div>
+      </div>
+      <div class="reply-card low">
+        <div class="reply-top"><span class="reply-who">Imran &middot; #7</span><span class="reply-reason">Order confirmation</span></div>
+        <div class="reply-draft"><p>Hi Imran, confirmed: 1.5kg red velvet &mdash; &#8377;1,425. Pickup, no delivery fee. Total &#8377;1,425, for Thu 17 Dec. (O4)</p><button class="copy-btn" data-copy="Hi Imran, confirmed: 1.5kg red velvet - Rs1425. Pickup, no delivery fee. Total Rs1425, for Thu 17 Dec. (O4)">Copy</button></div>
+      </div>
+      <div class="reply-card low">
+        <div class="reply-top"><span class="reply-who">Divya &middot; #8</span><span class="reply-reason">Order confirmation</span></div>
+        <div class="reply-draft"><p>Hi Divya, confirmed: 3 cookie jars &mdash; &#8377;1,050; 10 cupcakes &mdash; &#8377;470. Free delivery. Total &#8377;1,520, for Sat 19 Dec (delivery to Koramangala). (O5)</p><button class="copy-btn" data-copy="Hi Divya, confirmed: 3 cookie jars - Rs1050; 10 cupcakes - Rs470. Free delivery. Total Rs1520, for Sat 19 Dec (delivery to Koramangala). (O5)">Copy</button></div>
+      </div>
+      <div class="reply-card low">
+        <div class="reply-top"><span class="reply-who">Anjali &middot; #9</span><span class="reply-reason">Cancellation acknowledged</span></div>
+        <div class="reply-draft"><p>No problem Anjali, your order (O1) is cancelled. No charge.</p><button class="copy-btn" data-copy="No problem Anjali, your order (O1) is cancelled. No charge.">Copy</button></div>
+      </div>
+      <div class="reply-card low">
+        <div class="reply-top"><span class="reply-who">Kavya &middot; #12</span><span class="reply-reason">Payment acknowledged</span></div>
+        <div class="reply-draft"><p>Got it Kavya, &#8377;1,000 received via GPay. Balance due: &#8377;1,088.</p><button class="copy-btn" data-copy="Got it Kavya, Rs1000 received via GPay. Balance due: Rs1088.">Copy</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Discounts, delivery fee, the 24h cutoff, 0.5kg cake steps, and the 4kg/day cap are all worked out by the sheet &mdash; never typed in by hand.</span>
+  <span>New messages tonight? Add them to <code>bakery_tool.py</code> and run it again to refresh this page.</span>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = btn.getAttribute('data-copy');
+      var done = function(){ var old = btn.textContent; btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = old; }, 1400); };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done).catch(function(){});
+        }
+      }catch(e){}
+    });
+  });
+</script>

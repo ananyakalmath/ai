@@ -1,0 +1,898 @@
+<title>Meera's Order Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#FAF6F2; --surface:#FFFFFF; --surface-2:#F2E9E1; --border:#E4D6CB;
+    --ink:#2B2119; --ink-muted:#7A685F; --accent:#7A2E3B; --accent-ink:#ffffff;
+    --accent-soft:#F4DEE1; --gold:#A9761F; --gold-soft:#F1E2C4;
+    --good:#3F7A4E; --good-soft:#DEEBDF; --warn:#B2690E; --warn-soft:#F6E3C6;
+    --crit:#AD3327; --crit-soft:#F6DCD8; --neutral-chip:#E6DED6; --neutral-chip-ink:#6B5D53;
+    --shadow: 0 1px 2px rgba(43,33,25,0.06), 0 6px 20px -10px rgba(43,33,25,0.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#19130F; --surface:#231B16; --surface-2:#2C231D; --border:#3C2F27;
+      --ink:#F2E6DC; --ink-muted:#B6A398; --accent:#E08C99; --accent-ink:#2B1013;
+      --accent-soft:#3A1F24; --gold:#E0B25C; --gold-soft:#3A2E16;
+      --good:#6FBE82; --good-soft:#1E2E20; --warn:#E0A23D; --warn-soft:#3A2B12;
+      --crit:#E27E72; --crit-soft:#3A1F1B; --neutral-chip:#39312B; --neutral-chip-ink:#B6A398;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 20px -10px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#19130F; --surface:#231B16; --surface-2:#2C231D; --border:#3C2F27;
+    --ink:#F2E6DC; --ink-muted:#B6A398; --accent:#E08C99; --accent-ink:#2B1013;
+    --accent-soft:#3A1F24; --gold:#E0B25C; --gold-soft:#3A2E16;
+    --good:#6FBE82; --good-soft:#1E2E20; --warn:#E0A23D; --warn-soft:#3A2B12;
+    --crit:#E27E72; --crit-soft:#3A1F1B; --neutral-chip:#39312B; --neutral-chip-ink:#B6A398;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 20px -10px rgba(0,0,0,0.5);
+  }
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--ink); font-family:"Work Sans",ui-sans-serif,system-ui,sans-serif;
+    padding:0 20px; padding-block:26px 60px; max-width:1120px; margin:0 auto;
+  }
+  h1,h2,h3{font-family:"Roboto Slab",ui-serif,Georgia,serif; text-wrap:balance; margin:0;}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums;}
+  a{color:var(--accent);}
+
+  .masthead{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:14px;
+    padding-bottom:18px; border-bottom:2px solid var(--ink); margin-bottom:26px;}
+  .eyebrow{font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); font-weight:600;}
+  .masthead h1{font-size:clamp(1.6rem,4vw,2.2rem); font-weight:700; margin-top:4px;}
+  .masthead .meta{color:var(--ink-muted); font-size:0.85rem; margin-top:4px; max-width:60ch;}
+  .nav-link{font-size:0.82rem; color:var(--ink-muted); border:1px solid var(--border); background:var(--surface);
+    border-radius:8px; padding:7px 12px; white-space:nowrap;}
+
+  section{margin-bottom:34px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
+  .section-head h2{font-size:1.15rem; font-weight:600;}
+  .section-head .count{color:var(--ink-muted); font-size:0.82rem;}
+
+  /* ---- log panel ---- */
+  .panel{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow);}
+  .type-tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;}
+  .type-tab{
+    border:1px solid var(--border); background:var(--surface-2); color:var(--ink-muted);
+    font-family:"Work Sans",sans-serif; font-size:0.82rem; font-weight:600; border-radius:999px;
+    padding:7px 14px; cursor:pointer;
+  }
+  .type-tab[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+  .type-tab:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  .field-row{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px;}
+  .field{display:flex; flex-direction:column; gap:5px; flex:1 1 180px; min-width:150px;}
+  .field.grow{flex:2 1 260px;}
+  .field label{font-size:0.74rem; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.04em; font-weight:600;}
+  input[type=text], input[type=date], input[type=number], select, textarea{
+    font-family:"Work Sans",sans-serif; font-size:0.92rem; color:var(--ink); background:var(--bg);
+    border:1px solid var(--border); border-radius:8px; padding:9px 10px; width:100%;
+  }
+  textarea{resize:vertical; min-height:56px; font-family:"Work Sans",sans-serif;}
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible{
+    outline:2px solid var(--accent); outline-offset:1px;
+  }
+  .radio-group{display:flex; gap:14px; align-items:center; height:38px;}
+  .radio-group label{display:flex; align-items:center; gap:6px; font-size:0.88rem; color:var(--ink); text-transform:none; letter-spacing:0; font-weight:400;}
+
+  .item-builder{background:var(--surface-2); border:1px dashed var(--border); border-radius:10px; padding:12px 14px; margin-bottom:12px;}
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+  .item-chip{
+    display:flex; align-items:center; gap:7px; background:var(--accent-soft); color:var(--accent);
+    border-radius:999px; padding:5px 6px 5px 12px; font-size:0.82rem; font-weight:600;
+  }
+  .item-chip button{background:none; border:none; color:inherit; cursor:pointer; font-size:0.9rem; width:20px; height:20px; border-radius:50%;}
+  .item-chip button:hover{background:rgba(0,0,0,0.08);}
+
+  .btn{
+    font-family:"Work Sans",sans-serif; font-weight:600; font-size:0.86rem; border-radius:8px;
+    padding:9px 16px; cursor:pointer; border:1px solid var(--border); background:var(--surface); color:var(--ink);
+  }
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+  .btn.ghost{background:transparent;}
+  .btn.small{padding:5px 10px; font-size:0.78rem;}
+  .btn:disabled{opacity:0.5; cursor:not-allowed;}
+  .hint{font-size:0.78rem; color:var(--ink-muted); margin-top:-4px; margin-bottom:12px;}
+  [hidden]{display:none!important;}
+
+  /* ---- KPIs ---- */
+  .kpi-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px;}
+  .kpi{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:15px 17px; box-shadow:var(--shadow);}
+  .kpi .label{font-size:0.74rem; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em;}
+  .kpi .value{font-family:"IBM Plex Mono",monospace; font-size:1.5rem; font-weight:600; margin-top:5px;}
+  .kpi.accent .value{color:var(--accent);} .kpi.warn .value{color:var(--warn);}
+
+  /* ---- baking plan ---- */
+  .day-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px;}
+  .day-card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px;}
+  .day-card h3{font-size:1rem;}
+  .gauge-row{display:flex; align-items:center; gap:10px;}
+  .gauge-track{flex:1; height:10px; border-radius:999px; background:var(--surface-2); overflow:hidden;}
+  .gauge-fill{height:100%; border-radius:999px; background:var(--gold);}
+  .gauge-fill.over{background:var(--crit);}
+  .gauge-label{font-family:"IBM Plex Mono",monospace; font-size:0.8rem; color:var(--ink-muted); white-space:nowrap;}
+  .item-list{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:5px; font-size:0.84rem;}
+  .item-list li{display:flex; gap:7px;}
+  .item-list .dot{width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; margin-top:5px;}
+  .item-list li.other .dot{background:var(--gold);}
+  .ref{color:var(--ink-muted); font-family:"IBM Plex Mono",monospace; font-size:0.76rem;}
+  .empty{color:var(--ink-muted); font-size:0.85rem; font-style:italic;}
+
+  /* ---- tables ---- */
+  .table-wrap{overflow-x:auto; border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow);}
+  table{width:100%; border-collapse:collapse; background:var(--surface); font-size:0.86rem; min-width:600px;}
+  th{text-align:left; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);
+    font-weight:600; padding:9px 12px; background:var(--surface-2); border-bottom:1px solid var(--border); white-space:nowrap;}
+  td{padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td.num, th.num{text-align:right; font-family:"IBM Plex Mono",monospace;}
+  tr.total td{font-weight:600; background:var(--surface-2);}
+  .ref-tag{font-family:"IBM Plex Mono",monospace; font-size:0.76rem; color:var(--ink-muted);}
+  .chip{display:inline-block; padding:2px 9px; border-radius:999px; font-size:0.7rem; font-weight:600;}
+  .chip.confirmed{background:var(--good-soft); color:var(--good);}
+  .chip.cancelled{background:var(--neutral-chip); color:var(--neutral-chip-ink);}
+  .chip.rejected{background:var(--crit-soft); color:var(--crit);}
+  .chip.pending{background:var(--warn-soft); color:var(--warn);}
+  .note{font-size:0.76rem; color:var(--ink-muted); margin-top:2px;}
+
+  /* ---- replies ---- */
+  .reply-group{margin-bottom:16px;}
+  .reply-group-label{font-size:0.72rem; text-transform:uppercase; letter-spacing:0.07em; font-weight:700; margin-bottom:8px;}
+  .reply-group-label.high{color:var(--crit);} .reply-group-label.med{color:var(--warn);} .reply-group-label.low{color:var(--ink-muted);}
+  .reply-cards{display:flex; flex-direction:column; gap:9px;}
+  .reply-card{background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--border); border-radius:10px; padding:12px 14px; box-shadow:var(--shadow);}
+  .reply-card.high{border-left-color:var(--crit);} .reply-card.med{border-left-color:var(--warn);} .reply-card.low{border-left-color:var(--good);}
+  .reply-top{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:7px; font-size:0.84rem;}
+  .reply-who{font-weight:600;} .reply-reason{color:var(--ink-muted);}
+  .reply-draft{background:var(--surface-2); border-radius:8px; padding:9px 11px; font-size:0.86rem; display:flex; justify-content:space-between; gap:10px; align-items:flex-start;}
+  .reply-draft p{margin:0; flex:1;}
+  .reply-actions{display:flex; flex-direction:column; gap:5px;}
+
+  /* ---- log history ---- */
+  .log-row{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--border); font-size:0.82rem;}
+  .log-row:last-child{border-bottom:none;}
+  .log-row .time{color:var(--ink-muted); font-family:"IBM Plex Mono",monospace; font-size:0.76rem;}
+  details summary{cursor:pointer; font-size:0.86rem; color:var(--ink-muted); margin-bottom:6px;}
+
+  footer{border-top:1px solid var(--border); margin-top:40px; padding-top:16px; font-size:0.8rem; color:var(--ink-muted);
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px;}
+  footer code{font-family:"IBM Plex Mono",monospace; background:var(--surface-2); padding:1px 6px; border-radius:5px;}
+</style>
+
+<header class="masthead">
+  <div>
+    <div class="eyebrow">Meera's Home Bakery &middot; Bengaluru</div>
+    <h1>Order Desk</h1>
+    <p class="meta">Open this every time a WhatsApp order message comes in. Log it below in a few clicks &mdash; the bill, the bake list, and tomorrow's plan update themselves.</p>
+  </div>
+  <a class="nav-link" href="dashboard.html">View printable evening report &rarr;</a>
+</header>
+
+<section>
+  <div class="section-head"><h2>Inbox &mdash; paste today's WhatsApp messages</h2><span class="count" id="inboxCount"></span></div>
+  <div class="panel">
+    <div class="field">
+      <label for="inbox-paste">Paste messages, one per line (e.g. "09:02 Anjali: 1 kg chocolate truffle for tomorrow, pickup")</label>
+      <textarea id="inbox-paste" rows="4" placeholder="09:02 Anjali: Hi Meera, 1 kg chocolate truffle for tomorrow evening, pickup. Thanks!"></textarea>
+    </div>
+    <button type="button" class="btn primary" id="inbox-split">Split into messages</button>
+    <p class="hint" style="margin-top:10px; margin-bottom:0;">This only makes a guess &mdash; nothing is billed until you check it in the form below and press Save.</p>
+    <div id="inboxList" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div>
+  </div>
+</section>
+
+<section id="log-panel-anchor">
+  <div class="section-head"><h2>Log a WhatsApp message</h2></div>
+  <div class="panel">
+    <div class="type-tabs" role="tablist" aria-label="Message type">
+      <button class="type-tab" data-type="order" aria-pressed="true">New order</button>
+      <button class="type-tab" data-type="modify" aria-pressed="false">Change an order</button>
+      <button class="type-tab" data-type="cancel" aria-pressed="false">Cancel an order</button>
+      <button class="type-tab" data-type="payment" aria-pressed="false">Payment received</button>
+      <button class="type-tab" data-type="flag" aria-pressed="false">Needs my own reply</button>
+    </div>
+
+    <!-- NEW ORDER -->
+    <form id="form-order" class="type-form">
+      <div class="field-row">
+        <div class="field grow">
+          <label for="o-customer">Customer</label>
+          <input type="text" id="o-customer" list="customerList" placeholder="e.g. Anjali" required>
+        </div>
+        <div class="field">
+          <label for="o-date">For date</label>
+          <input type="date" id="o-date" required>
+        </div>
+      </div>
+      <div class="item-builder">
+        <div class="field-row" style="margin-bottom:0;">
+          <div class="field">
+            <label for="o-item-type">Item</label>
+            <select id="o-item-type">
+              <option value="truffle">Chocolate truffle cake (₹800/kg)</option>
+              <option value="redvelvet">Red velvet cake (₹950/kg)</option>
+              <option value="brownie">Brownie (₹60 each)</option>
+              <option value="cupcake">Cupcake (₹50 each / box of 6 ₹270)</option>
+              <option value="cookie_jar">Cookie jar (₹350 each)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="o-item-qty" id="o-item-qty-label">Weight (kg)</label>
+            <input type="number" id="o-item-qty" step="0.5" min="0.5" value="1">
+          </div>
+          <div class="field" id="o-eggless-field" style="flex:0 0 auto; justify-content:flex-end;">
+            <label style="text-transform:none; font-weight:400; display:flex; align-items:center; gap:6px; height:38px;">
+              <input type="checkbox" id="o-eggless" style="width:auto;"> Eggless (+₹100/kg)
+            </label>
+          </div>
+          <div class="field" style="flex:0 0 auto; justify-content:flex-end;">
+            <button type="button" class="btn" id="o-add-item">+ Add item</button>
+          </div>
+        </div>
+        <div class="chip-row" id="o-item-chips"></div>
+      </div>
+      <div class="field-row">
+        <div class="field" style="flex:0 0 auto;">
+          <label>Fulfillment</label>
+          <div class="radio-group">
+            <label><input type="radio" name="o-fulfillment" value="pickup" checked> Pickup</label>
+            <label><input type="radio" name="o-fulfillment" value="delivery"> Delivery</label>
+          </div>
+        </div>
+        <div class="field grow" id="o-location-field" hidden>
+          <label for="o-location">Delivery location</label>
+          <input type="text" id="o-location" placeholder="e.g. HSR Layout">
+        </div>
+      </div>
+      <p class="hint">Delivery is free once the items (after any discount) total ₹1,500 or more &mdash; otherwise ₹80 is added automatically.</p>
+      <button type="submit" class="btn primary">Save order</button>
+    </form>
+
+    <!-- MODIFY -->
+    <form id="form-modify" class="type-form" hidden>
+      <div class="field-row">
+        <div class="field grow"><label for="m-customer">Customer</label><input type="text" id="m-customer" list="customerList" required></div>
+        <div class="field grow"><label for="m-order">Which order</label><select id="m-order"></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field grow"><label for="m-item">Which item in that order</label><select id="m-item"></select></div>
+        <div class="field"><label for="m-newval" id="m-newval-label">New quantity</label><input type="number" id="m-newval" step="1" min="0"></div>
+      </div>
+      <button type="submit" class="btn primary">Save change</button>
+    </form>
+
+    <!-- CANCEL -->
+    <form id="form-cancel" class="type-form" hidden>
+      <div class="field-row">
+        <div class="field grow"><label for="c-customer">Customer</label><input type="text" id="c-customer" list="customerList" required></div>
+        <div class="field grow"><label for="c-order">Which order</label><select id="c-order"></select></div>
+      </div>
+      <button type="submit" class="btn primary">Cancel this order</button>
+    </form>
+
+    <!-- PAYMENT -->
+    <form id="form-payment" class="type-form" hidden>
+      <div class="field-row">
+        <div class="field grow"><label for="p-customer">Customer</label><input type="text" id="p-customer" list="customerList" required></div>
+        <div class="field grow"><label for="p-order">Which order</label><select id="p-order"></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="p-amount">Amount received (₹)</label><input type="number" id="p-amount" min="1" required></div>
+        <div class="field"><label for="p-method">Method</label><input type="text" id="p-method" placeholder="GPay / cash / UPI"></div>
+      </div>
+      <button type="submit" class="btn primary">Log payment</button>
+    </form>
+
+    <!-- FLAG -->
+    <form id="form-flag" class="type-form" hidden>
+      <div class="field-row">
+        <div class="field grow"><label for="f-customer">Customer</label><input type="text" id="f-customer" list="customerList" required></div>
+        <div class="field" style="flex:0 0 auto;">
+          <label>Urgency</label>
+          <div class="radio-group">
+            <label><input type="radio" name="f-priority" value="HIGH" checked> High</label>
+            <label><input type="radio" name="f-priority" value="MED"> Question</label>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label for="f-said">What they said</label><input type="text" id="f-said" placeholder="e.g. Same as last time pls"></div>
+      <div class="field"><label for="f-draft">Your reply (shows up in the queue below)</label><textarea id="f-draft" placeholder="Type what you want to tell them..." required></textarea></div>
+      <button type="submit" class="btn primary">Add to reply queue</button>
+    </form>
+
+    <datalist id="customerList"></datalist>
+  </div>
+</section>
+
+<section>
+  <div class="section-head"><h2>Tonight at a glance</h2></div>
+  <div class="kpi-grid" id="kpis"></div>
+</section>
+
+<section>
+  <div class="section-head"><h2>Baking plan</h2><span class="count">4kg cake ceiling per day</span></div>
+  <div class="day-grid" id="bakingPlan"></div>
+</section>
+
+<section>
+  <div class="section-head"><h2>Order table</h2><span class="count" id="orderCount"></span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ref</th><th>Customer</th><th>Items</th><th>For</th><th>Fulfillment</th><th>Status</th></tr></thead>
+    <tbody id="orderTableBody"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="section-head"><h2>Bills &amp; dues</h2><span class="count">confirmed orders only</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ref</th><th>Customer</th><th class="num">Bill</th><th class="num">Paid</th><th class="num">Due</th></tr></thead>
+    <tbody id="billsBody"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="section-head"><h2>Replies needed</h2></div>
+  <div id="replyGroups"></div>
+</section>
+
+<section>
+  <details>
+    <summary>Message log (what's been entered so far &mdash; remove a typo here)</summary>
+    <div class="panel" id="logHistory" style="margin-top:8px;"></div>
+  </details>
+</section>
+
+<footer>
+  <span>Discounts, delivery fee, the 24h cutoff, 0.5kg cake steps, and the 4kg/day cap are all worked out automatically &mdash; nothing here is typed in by hand.</span>
+  <span><button class="btn small" id="resetBtn" type="button">Clear all data</button></span>
+</footer>
+
+<script>
+"use strict";
+const EGGLESS_SURCHARGE = 100, DELIVERY_FEE = 80, FREE_DELIVERY_THRESHOLD = 1500, MAX_CAKE_KG = 4;
+const ITEM_DEFS = {
+  truffle:    {label:"chocolate truffle", kind:"cake", pricePerKg:800},
+  redvelvet:  {label:"red velvet",        kind:"cake", pricePerKg:950},
+  brownie:    {label:"brownie",   kind:"brownie",   unitPrice:60},
+  cupcake:    {label:"cupcake",   kind:"cupcake"},
+  cookie_jar: {label:"cookie jar",kind:"cookie_jar",unitPrice:350},
+};
+const STORE_LOG = "meeraBakeryLog_v1", STORE_REPEAT = "meeraRepeatCustomers_v1", STORE_DISMISS = "meeraDismissed_v1", STORE_NEXTID = "meeraNextId_v1";
+const STORE_INBOX = "meeraInbox_v1", STORE_INBOX_NEXTID = "meeraInboxNextId_v1";
+
+function todayISO(d=new Date()){ const z=new Date(d.getTime()-d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); }
+function addDays(iso,n){ const d=new Date(iso+"T00:00:00"); d.setDate(d.getDate()+n); return todayISO(d); }
+function fmtDate(iso){ const d=new Date(iso+"T00:00:00"); return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}); }
+function round2(n){ return Math.round(n*100)/100; }
+function rupee(n){ return "₹"+Math.round(n).toLocaleString('en-IN'); }
+
+function load(key, fallback){ try{ const v=localStorage.getItem(key); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+function seedLog(){
+  return [
+    {id:1,time:"09:02",customer:"Anjali",type:"order",msgDate:"2026-12-16",date:"2026-12-17",
+     items:[{key:"truffle",weight:1.0,eggless:false}], fulfillment:"pickup",location:""},
+    {id:2,time:"09:15",customer:"Rohit",type:"order",msgDate:"2026-12-16",date:"2026-12-18",
+     items:[{key:"redvelvet",weight:0.5,eggless:true},{key:"cupcake",qty:6}], fulfillment:"delivery",location:"HSR"},
+    {id:4,time:"10:05",customer:"Kavya",type:"order",msgDate:"2026-12-16",date:"2026-12-17",
+     items:[{key:"truffle",weight:2.0,eggless:false},{key:"brownie",qty:12}], fulfillment:"delivery",location:"Jayanagar 4th Block"},
+    {id:6,time:"11:10",customer:"Rohit",type:"modify",msgDate:"2026-12-16",order_ref:"O2",itemIndex:1,newVal:12},
+    {id:7,time:"11:45",customer:"Imran",type:"order",msgDate:"2026-12-16",date:"2026-12-17",
+     items:[{key:"redvelvet",weight:1.5,eggless:false}], fulfillment:"pickup",location:""},
+    {id:8,time:"12:20",customer:"Divya",type:"order",msgDate:"2026-12-16",date:"2026-12-19",
+     items:[{key:"cookie_jar",qty:3},{key:"cupcake",qty:10}], fulfillment:"delivery",location:"Koramangala"},
+    {id:9,time:"13:05",customer:"Anjali",type:"cancel",msgDate:"2026-12-16",order_ref:"O1"},
+    {id:10,time:"14:30",customer:"Kiran",type:"order",msgDate:"2026-12-16",date:"2026-12-16",
+     items:[{key:"truffle",weight:1.0,eggless:false}], fulfillment:"delivery",location:""},
+    {id:11,time:"15:00",customer:"Divya",type:"order",msgDate:"2026-12-16",date:"2026-12-19",
+     items:[{key:"cookie_jar",qty:3},{key:"cupcake",qty:10}], fulfillment:"delivery",location:"Koramangala"},
+    {id:12,time:"16:10",customer:"Kavya",type:"payment",msgDate:"2026-12-16",order_ref:"O3",amount:1000,method:"GPay"},
+    {id:3,time:"09:40",customer:"Farhan",type:"unclear",msgDate:"2026-12-16",
+     said:"Same as last time pls", draft:"Hi Farhan, could you remind me what you'd like? I don't have your last order on file yet."},
+    {id:5,time:"10:30",customer:"Sneha",type:"question",msgDate:"2026-12-16",
+     said:"Do you do gluten free?", draft:"Hi Sneha, I don't offer gluten-free items right now, sorry! Happy to let you know if that changes."},
+  ].sort((a,b)=>a.time.localeCompare(b.time));
+}
+
+let LOG = load(STORE_LOG, null);
+if(!LOG){ LOG = seedLog(); save(STORE_LOG, LOG); }
+let REPEAT = load(STORE_REPEAT, ["Anjali","Farhan","Kavya"]);
+let DISMISSED = load(STORE_DISMISS, []);
+let NEXT_ID = load(STORE_NEXTID, 13);
+let INBOX = load(STORE_INBOX, []);
+let INBOX_NEXT_ID = load(STORE_INBOX_NEXTID, 1);
+let currentInboxId = null;
+
+function nextWeekday(target){ const d=new Date(); let add=(target-d.getDay()+7)%7; if(add===0) add=7; d.setDate(d.getDate()+add); return todayISO(d); }
+
+function parseGuess(raw){
+  const text = raw.toLowerCase();
+  const out = {kind:null, items:[], date:null, fulfillment:"pickup", location:"", amount:null};
+  if(/\bcancel/.test(text)){ out.kind="cancel"; return out; }
+  if(/\bpaid\b|advance|gpay|\bupi\b|\btransferred\b/.test(text)){
+    const m = raw.match(/(?:rs\.?|₹)?\s*(\d{2,6})/i);
+    out.kind="payment"; out.amount = m ? parseInt(m[1],10) : null;
+    return out;
+  }
+  let weight=null;
+  const wm = raw.match(/(\d+(?:\.\d+)?)\s*kg/i);
+  if(wm) weight=parseFloat(wm[1]);
+  else if(/one and a half/i.test(text)) weight=1.5;
+  else if(/half/i.test(text)) weight=0.5;
+  const eggless = /eggless/i.test(text);
+  let cakeKey=null;
+  if(/chocolate|choco|truffle/i.test(text)) cakeKey="truffle";
+  else if(/red velvet|velvet/i.test(text)) cakeKey="redvelvet";
+  if(cakeKey && weight) out.items.push({key:cakeKey, weight, eggless});
+  const cm = raw.match(/(\d+)\s*cupcakes?/i); if(cm) out.items.push({key:"cupcake", qty:parseInt(cm[1],10)});
+  const bm = raw.match(/(\d+)\s*brownies?/i); if(bm) out.items.push({key:"brownie", qty:parseInt(bm[1],10)});
+  const jm = raw.match(/(\d+)\s*cookie\s*jars?/i); if(jm) out.items.push({key:"cookie_jar", qty:parseInt(jm[1],10)});
+
+  if(/\btomorrow\b|\btmrw\b/.test(text)) out.date = addDays(todayISO(),1);
+  else if(/\btoday\b|\btonight\b/.test(text)) out.date = todayISO();
+  else if(/\bfri(day)?\b/.test(text)) out.date = nextWeekday(5);
+  else if(/\bsat(urday)?\b/.test(text)) out.date = nextWeekday(6);
+  else out.date = addDays(todayISO(),1);
+
+  out.fulfillment = /deliver/.test(text) ? "delivery" : "pickup";
+  if(out.fulfillment==="delivery"){
+    const lm = raw.match(/to\s+([A-Z][A-Za-z0-9]*(?:\s+[A-Za-z0-9]+){0,3})/);
+    if(lm) out.location = lm[1].replace(/\b(on|Fri|Friday|Sat|Saturday|Today|Tomorrow|Tmrw)\b.*$/i,"").trim();
+  }
+  if(out.items.length) out.kind="order";
+  else if(/\?\s*$/.test(raw.trim())) out.kind="question";
+  else out.kind="unclear";
+  return out;
+}
+
+function summarizeGuessItem(it){ const d=ITEM_DEFS[it.key]; return d.kind==="cake" ? `${it.weight}kg ${d.label}${it.eggless?' eggless':''}` : `${it.qty} ${d.label}${it.qty>1?'s':''}`; }
+function describeGuess(g){
+  if(g.kind==="order") return `New order: ${g.items.map(summarizeGuessItem).join(" + ")} — ${fmtDate(g.date)}, ${g.fulfillment}${g.location?' to '+g.location:''}`;
+  if(g.kind==="cancel") return "Looks like a cancellation";
+  if(g.kind==="payment") return `Looks like a payment of ${g.amount?rupee(g.amount):'(amount unclear)'}`;
+  if(g.kind==="question") return "Looks like a question";
+  return "Couldn't tell — needs your own reply";
+}
+function tabForGuess(kind){ return kind==="order"?"order": kind==="cancel"?"cancel": kind==="payment"?"payment":"flag"; }
+
+function renderInbox(){
+  const list = document.getElementById("inboxList");
+  if(!list) return;
+  document.getElementById("inboxCount").textContent = INBOX.length ? `${INBOX.filter(i=>!i.done).length} pending of ${INBOX.length}` : "";
+  list.innerHTML = INBOX.slice().reverse().map(item=>{
+    const g = item.guess;
+    return `<div class="panel" style="padding:10px 12px; ${item.done?'opacity:0.55;':''}">
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
+        <div style="flex:1 1 260px;"><span class="time mono">${esc(item.time||"")}</span> <strong>${esc(item.customer||"(unknown)")}</strong>: <span style="color:var(--ink-muted);">${esc(item.raw)}</span></div>
+        <div style="display:flex; gap:6px; align-items:center; flex:0 0 auto;">
+          ${item.done ? `<span class="chip confirmed">Logged</span>` : `<button class="btn small use-guess-btn" data-id="${item.id}">${esc(describeGuess(g))} &rarr; Use this</button>`}
+          <button class="btn small ghost del-inbox-btn" data-id="${item.id}" aria-label="remove">&times;</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("") || `<p class="empty">Paste a batch of messages above to get started.</p>`;
+
+  list.querySelectorAll(".use-guess-btn").forEach(b=>b.addEventListener("click",()=>{
+    const item = INBOX.find(i=>i.id===Number(b.dataset.id));
+    if(item) applyGuessToForm(item);
+  }));
+  list.querySelectorAll(".del-inbox-btn").forEach(b=>b.addEventListener("click",()=>{
+    INBOX = INBOX.filter(i=>i.id!==Number(b.dataset.id)); save(STORE_INBOX,INBOX); renderInbox();
+  }));
+}
+
+function applyGuessToForm(item){
+  const g = item.guess;
+  currentInboxId = item.id;
+  const tabKey = tabForGuess(g.kind);
+  document.querySelector(`.type-tab[data-type="${tabKey}"]`).click();
+  if(tabKey==="order"){
+    document.getElementById("o-customer").value = item.customer||"";
+    document.getElementById("o-date").value = g.date;
+    const radio = document.querySelector(`input[name="o-fulfillment"][value="${g.fulfillment}"]`);
+    if(radio){ radio.checked=true; radio.dispatchEvent(new Event("change")); }
+    if(g.fulfillment==="delivery") document.getElementById("o-location").value = g.location||"";
+    draftItems = g.items.slice();
+    renderChips();
+  } else if(tabKey==="cancel"){
+    const inp = document.getElementById("c-customer"); inp.value = item.customer||""; inp.dispatchEvent(new Event("input"));
+  } else if(tabKey==="payment"){
+    const inp = document.getElementById("p-customer"); inp.value = item.customer||""; inp.dispatchEvent(new Event("input"));
+    document.getElementById("p-amount").value = g.amount||"";
+  } else {
+    document.getElementById("f-customer").value = item.customer||"";
+    document.getElementById("f-said").value = item.raw;
+    const radio = document.querySelector(`input[name="f-priority"][value="${g.kind==='question'?'MED':'HIGH'}"]`);
+    if(radio) radio.checked = true;
+    document.getElementById("f-draft").focus();
+  }
+  document.getElementById("log-panel-anchor").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function markInboxDoneIfAny(){
+  if(currentInboxId==null) return;
+  const item = INBOX.find(i=>i.id===currentInboxId);
+  if(item) item.done = true;
+  save(STORE_INBOX, INBOX);
+  currentInboxId = null;
+  renderInbox();
+}
+
+function priceItem(it){
+  const def = ITEM_DEFS[it.key];
+  if(def.kind === "cake"){
+    const per = def.pricePerKg + (it.eggless ? EGGLESS_SURCHARGE : 0);
+    return {label:`${it.weight}kg ${def.label}${it.eggless?' (eggless)':''}`, amount: round2(per*it.weight), cakeKg: it.weight};
+  }
+  if(def.kind === "cupcake"){
+    const boxes=Math.floor(it.qty/6), rem=it.qty%6;
+    return {label:`${it.qty} cupcakes`, amount: boxes*270+rem*50, cakeKg:0};
+  }
+  return {label:`${it.qty} ${def.label}${it.qty>1?'s':''}`, amount: it.qty*def.unitPrice, cakeKg:0};
+}
+
+function replay(log, repeatList){
+  const repeatSet = new Set(repeatList.map(c=>c.trim().toLowerCase()));
+  const orders = {}; const replies = []; let refSeq=0;
+
+  function newRef(){ refSeq++; return "O"+refSeq; }
+  function isRepeat(customer){ return repeatSet.has(customer.trim().toLowerCase()); }
+  function lineItems(o){ const disc = isRepeat(o.customer)?0.10:0; return o.items.map(it=>{ const p=priceItem(it); const net=round2(p.amount*(1-disc)); return {label: disc? p.label+" (10% off)":p.label, amount: net, cakeKg:p.cakeKg}; }); }
+  function subtotal(o){ return round2(lineItems(o).reduce((s,l)=>s+l.amount,0)); }
+  function deliveryFee(o){ if(o.fulfillment==="pickup") return 0; return subtotal(o)>=FREE_DELIVERY_THRESHOLD?0:DELIVERY_FEE; }
+  function billTotal(o){ return subtotal(o)+deliveryFee(o); }
+  function due(o){ return round2(billTotal(o)-(o.paid||0)); }
+  function sig(items){ return JSON.stringify(items.map(it=>{const d=ITEM_DEFS[it.key]; return d.kind==="cake"?["cake",it.key,it.weight,!!it.eggless]:[d.kind,it.qty];}).sort()); }
+  function latestActive(customer,itemKind){
+    const cands = Object.values(orders).filter(o=>o.customer.trim().toLowerCase()===customer.trim().toLowerCase() && o.status==="CONFIRMED" && (!itemKind || o.items.some(it=>ITEM_DEFS[it.key].kind===itemKind)));
+    if(!cands.length) return null;
+    return cands.reduce((a,b)=> b._seq>a._seq?b:a);
+  }
+  function findRef(ref){ return orders[ref] || null; }
+  function duplicateOf(customer,items,date,fulfillment,location){
+    const s = sig(items);
+    for(const o of Object.values(orders)){
+      if(o.status==="CONFIRMED" && o.customer.trim().toLowerCase()===customer.trim().toLowerCase() && o.date===date && o.fulfillment===fulfillment && (o.location||"")===(location||"") && sig(o.items)===s) return o;
+    }
+    return null;
+  }
+  function confirmText(o){
+    const lines = lineItems(o).map(l=>`${l.label} - ${rupee(l.amount)}`).join("; ");
+    const fee = deliveryFee(o);
+    const feeTxt = o.fulfillment==="pickup" ? "pickup, no delivery fee" : (fee===0 ? "free delivery" : `+${rupee(fee)} delivery`);
+    return `Hi ${o.customer}, confirmed: ${lines}. ${feeTxt}. Total ${rupee(billTotal(o))}, for ${fmtDate(o.date)} (${o.fulfillment}${o.location? ' to '+o.location:''}). (${o.ref})`;
+  }
+
+  log.forEach((msg,idx)=>{
+    if(msg.type==="order"){
+      const dup = duplicateOf(msg.customer, msg.items, msg.date, msg.fulfillment, msg.location);
+      if(dup){
+        const ref=newRef();
+        orders[ref]={ref,customer:msg.customer,items:msg.items,date:msg.date,fulfillment:msg.fulfillment,location:msg.location,status:"PENDING_DUPLICATE",note:`Looks identical to ${dup.ref}.`,paid:0,_seq:idx};
+        replies.push({id:msg.id,from:msg.customer,priority:"HIGH",reason:`Possible duplicate of ${dup.ref}`,draft:`Hi ${msg.customer}, I already have this exact order booked (${dup.ref}). Did you want it again (2x), or was this a repeat message?`});
+        return;
+      }
+      const badStep = msg.items.some(it=>ITEM_DEFS[it.key].kind==="cake" && Math.abs((it.weight/0.5)-Math.round(it.weight/0.5))>1e-9);
+      if(badStep){
+        const ref=newRef();
+        orders[ref]={ref,customer:msg.customer,items:msg.items,date:msg.date,fulfillment:msg.fulfillment,location:msg.location,status:"REJECTED",note:"Cake weight not in 0.5kg steps.",paid:0,_seq:idx};
+        replies.push({id:msg.id,from:msg.customer,priority:"HIGH",reason:"Cake weight must be a 0.5kg step",draft:`Hi ${msg.customer}, cakes are sold in steps of 0.5kg — could you confirm the nearest weight?`});
+        return;
+      }
+      if(!(msg.date > msg.msgDate)){
+        const ref=newRef();
+        orders[ref]={ref,customer:msg.customer,items:msg.items,date:msg.date,fulfillment:msg.fulfillment,location:msg.location,status:"REJECTED",note:"Same-day order: needs 24h notice.",paid:0,_seq:idx};
+        replies.push({id:msg.id,from:msg.customer,priority:"HIGH",reason:"Same-day order breaks the 24h notice rule",draft:`Hi ${msg.customer}, sorry I need at least 24 hours' notice so I can't do that date. Earliest I can do is ${fmtDate(addDays(msg.msgDate,1))} — shall I book that instead?`});
+        return;
+      }
+      const ref=newRef();
+      orders[ref]={ref,customer:msg.customer,items:msg.items,date:msg.date,fulfillment:msg.fulfillment,location:msg.location,status:"CONFIRMED",note:"",paid:0,_seq:idx};
+      replies.push({id:msg.id,from:msg.customer,priority:"LOW",reason:"Order confirmation (courtesy)",orderRef:ref,draft:confirmText(orders[ref])});
+    }
+    else if(msg.type==="modify"){
+      const o = msg.order_ref ? findRef(msg.order_ref) : latestActive(msg.customer);
+      if(!o || o.status!=="CONFIRMED"){ replies.push({id:msg.id,from:msg.customer,priority:"HIGH",reason:"Change requested but no matching active order found",draft:`Hi ${msg.customer}, I couldn't find that order — could you resend the details?`}); return; }
+      const it = o.items[msg.itemIndex];
+      if(!it) return;
+      if(ITEM_DEFS[it.key].kind==="cake") it.weight = msg.newVal; else it.qty = msg.newVal;
+      o.note += ` Updated per msg #${msg.id}.`;
+      replies.push({id:msg.id,from:msg.customer,priority:"LOW",reason:"Order updated (courtesy confirmation)",orderRef:o.ref,draft:`Sure ${msg.customer}, updated. ${confirmText(o)}`});
+    }
+    else if(msg.type==="cancel"){
+      const o = msg.order_ref ? findRef(msg.order_ref) : latestActive(msg.customer);
+      if(!o || o.status!=="CONFIRMED"){ replies.push({id:msg.id,from:msg.customer,priority:"HIGH",reason:"Cancellation requested but no active order found",draft:`Hi ${msg.customer}, I don't see an active order under your name — could you confirm?`}); return; }
+      o.status="CANCELLED"; o.note+=" Cancelled by customer.";
+      replies.push({id:msg.id,from:msg.customer,priority:"LOW",reason:"Cancellation (courtesy confirmation)",orderRef:o.ref,draft:`No problem ${msg.customer}, your order (${o.ref}) is cancelled. No charge.`});
+    }
+    else if(msg.type==="payment"){
+      const o = msg.order_ref ? findRef(msg.order_ref) : latestActive(msg.customer);
+      if(!o || o.status!=="CONFIRMED"){ replies.push({id:msg.id,from:msg.customer,priority:"HIGH",reason:"Payment received but no active order to apply it to",draft:`Hi ${msg.customer}, got your payment of ${rupee(msg.amount)} — which order is this for?`}); return; }
+      o.paid=(o.paid||0)+msg.amount;
+      replies.push({id:msg.id,from:msg.customer,priority:"LOW",reason:"Payment acknowledgement (courtesy)",orderRef:o.ref,draft:`Got it ${msg.customer}, ${rupee(msg.amount)} received via ${msg.method||'payment'}. Balance due: ${rupee(due(o))}.`});
+    }
+    else if(msg.type==="unclear"){
+      replies.push({id:msg.id,from:msg.customer,priority:"HIGH",reason:msg.said?`"${msg.said}" — flagged by you`:"Flagged by you",draft:msg.draft});
+    }
+    else if(msg.type==="question"){
+      replies.push({id:msg.id,from:msg.customer,priority:"MED",reason:msg.said?`"${msg.said}" — flagged by you`:"Flagged by you",draft:msg.draft});
+    }
+  });
+
+  const liveReplies = replies.filter(r=>{
+    if((r.reason==="Order confirmation (courtesy)"||r.reason==="Order updated (courtesy confirmation)") && r.orderRef){
+      return orders[r.orderRef] && orders[r.orderRef].status==="CONFIRMED";
+    }
+    return true;
+  });
+
+  return {orders, replies: liveReplies, helpers:{lineItems,subtotal,deliveryFee,billTotal,due,isRepeat}};
+}
+
+function render(){
+  const {orders, replies, helpers} = replay(LOG, REPEAT);
+  const allOrders = Object.values(orders).sort((a,b)=>a._seq-b._seq);
+  const confirmed = allOrders.filter(o=>o.status==="CONFIRMED");
+
+  // customer datalist
+  const names = [...new Set(LOG.map(m=>m.customer))];
+  document.getElementById("customerList").innerHTML = names.map(n=>`<option value="${esc(n)}">`).join("");
+
+  // KPIs
+  let revenue=0, paid=0;
+  confirmed.forEach(o=>{ revenue+=helpers.billTotal(o); paid+=(o.paid||0); });
+  const dueTotal = round2(revenue-paid);
+  const high = replies.filter(r=>r.priority==="HIGH").length, med = replies.filter(r=>r.priority==="MED").length;
+  const byDay = {};
+  confirmed.forEach(o=>{ byDay[o.date]=(byDay[o.date]||0)+o.items.reduce((s,it)=>s+(ITEM_DEFS[it.key].kind==="cake"?it.weight:0),0); });
+  let busiest=null;
+  Object.entries(byDay).forEach(([d,kg])=>{ if(!busiest||kg>busiest.kg) busiest={date:d,kg}; });
+
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi accent"><div class="label">Confirmed revenue</div><div class="value">${rupee(revenue)}</div></div>
+    <div class="kpi"><div class="label">Collected so far</div><div class="value">${rupee(paid)}</div></div>
+    <div class="kpi warn"><div class="label">Still due</div><div class="value">${rupee(dueTotal)}</div></div>
+    <div class="kpi"><div class="label">Replies waiting</div><div class="value mono" style="font-size:1.5rem;">${high+med}<span style="font-size:0.95rem;color:var(--ink-muted);"> (${high} urgent)</span></div></div>
+    <div class="kpi"><div class="label">Busiest bake day</div><div class="value">${busiest?busiest.kg+' / 4kg':'—'}</div>${busiest?`<div class="note">${fmtDate(busiest.date)}</div>`:''}</div>
+  `;
+
+  // Baking plan — next 10 days that have confirmed items
+  const days = [...new Set(confirmed.map(o=>o.date))].sort();
+  const plan = document.getElementById("bakingPlan");
+  if(!days.length){ plan.innerHTML = `<p class="empty">No confirmed orders yet.</p>`; }
+  else{
+    plan.innerHTML = days.map(date=>{
+      const dayOrders = confirmed.filter(o=>o.date===date);
+      let kg=0; const cakeLines=[]; const otherLines=[];
+      dayOrders.forEach(o=>{
+        helpers.lineItems(o).forEach(l=>{
+          if(l.cakeKg>0){ kg+=l.cakeKg; cakeLines.push(`${l.label} — ${o.customer} <span class="ref">(${o.ref})</span>`); }
+          else{ otherLines.push(`${l.label} — ${o.customer} <span class="ref">(${o.ref})</span>`); }
+        });
+      });
+      const pct = Math.min(100,(kg/MAX_CAKE_KG)*100);
+      const over = kg>MAX_CAKE_KG;
+      return `<div class="day-card">
+        <h3>${fmtDate(date)}</h3>
+        <div class="gauge-row"><div class="gauge-track"><div class="gauge-fill ${over?'over':''}" style="width:${pct}%"></div></div><span class="gauge-label">${kg} / ${MAX_CAKE_KG} kg</span></div>
+        <ul class="item-list">
+          ${cakeLines.map(l=>`<li><span class="dot"></span>${l}</li>`).join("")}
+          ${otherLines.map(l=>`<li class="other"><span class="dot"></span>${l}</li>`).join("")}
+        </ul>
+        ${over?`<div class="note" style="color:var(--crit);">Over the 4kg cap — reschedule something.</div>`:""}
+      </div>`;
+    }).join("");
+  }
+
+  // order table
+  document.getElementById("orderCount").textContent = `${allOrders.length} order${allOrders.length===1?'':'s'} opened`;
+  document.getElementById("orderTableBody").innerHTML = allOrders.map(o=>{
+    const itemsStr = helpers.lineItems(o).map(l=>l.label).join("; ");
+    const chipClass = o.status==="CONFIRMED"?"confirmed":o.status==="CANCELLED"?"cancelled":o.status==="REJECTED"?"rejected":"pending";
+    const chipText = o.status==="CONFIRMED"?"Confirmed":o.status==="CANCELLED"?"Cancelled":o.status==="REJECTED"?"Rejected":"On hold";
+    return `<tr><td class="ref-tag">${o.ref}</td><td>${esc(o.customer)}</td><td>${esc(itemsStr)}</td><td>${fmtDate(o.date)}</td>
+      <td>${o.fulfillment==='pickup'?'Pickup':'Delivery'+(o.location?' · '+esc(o.location):'')}</td>
+      <td><span class="chip ${chipClass}">${chipText}</span>${o.note?`<div class="note">${esc(o.note.trim())}</div>`:''}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="empty">No orders yet.</td></tr>`;
+
+  // bills
+  document.getElementById("billsBody").innerHTML = confirmed.map(o=>`<tr><td class="ref-tag">${o.ref}</td><td>${esc(o.customer)}</td>
+      <td class="num">${rupee(helpers.billTotal(o))}</td><td class="num">${rupee(o.paid||0)}</td><td class="num">${rupee(helpers.due(o))}</td></tr>`).join("")
+    + (confirmed.length?`<tr class="total"><td colspan="2">Total</td><td class="num">${rupee(revenue)}</td><td class="num">${rupee(paid)}</td><td class="num">${rupee(dueTotal)}</td></tr>`
+       : `<tr><td colspan="5" class="empty">Nothing billed yet.</td></tr>`);
+
+  // replies
+  const groups = [["HIGH","high","⚠ Needs a decision"],["MED","med","● Question to answer"],["LOW","low","✓ Courtesy — ready to send"]];
+  document.getElementById("replyGroups").innerHTML = groups.map(([key,cls,label])=>{
+    const items = replies.filter(r=>r.priority===key && !DISMISSED.includes(r.id+":"+r.draft.slice(0,20)));
+    if(!items.length) return "";
+    return `<div class="reply-group"><div class="reply-group-label ${cls}">${label} (${items.length})</div><div class="reply-cards">
+      ${items.map(r=>`<div class="reply-card ${cls}">
+        <div class="reply-top"><span class="reply-who">${esc(r.from)} · #${r.id}</span><span class="reply-reason">${esc(r.reason)}</span></div>
+        <div class="reply-draft"><p>${esc(r.draft)}</p>
+          <div class="reply-actions">
+            <button class="btn small copy-btn" data-copy="${escAttr(r.draft)}">Copy</button>
+            <button class="btn small ghost dismiss-btn" data-key="${esc(r.id+":"+r.draft.slice(0,20))}">Mark sent</button>
+          </div>
+        </div>
+      </div>`).join("")}
+    </div></div>`;
+  }).join("") || `<p class="empty">Nothing waiting on a reply.</p>`;
+
+  // log history
+  document.getElementById("logHistory").innerHTML = LOG.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(m=>
+    `<div class="log-row"><span><span class="time">${m.time}</span> &nbsp;${esc(m.customer)} — ${describeMsg(m)}</span><button class="btn small ghost del-log" data-id="${m.id}">✕</button></div>`
+  ).join("") || `<p class="empty">No messages logged.</p>`;
+
+  document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",()=>{
+    const t=b.getAttribute("data-copy");
+    try{ navigator.clipboard && navigator.clipboard.writeText(t).then(()=>flash(b)); }catch(e){}
+  }));
+  document.querySelectorAll(".dismiss-btn").forEach(b=>b.addEventListener("click",()=>{
+    DISMISSED.push(b.getAttribute("data-key")); save(STORE_DISMISS,DISMISSED); render();
+  }));
+  document.querySelectorAll(".del-log").forEach(b=>b.addEventListener("click",()=>{
+    const id=Number(b.getAttribute("data-id"));
+    LOG = LOG.filter(m=>m.id!==id); save(STORE_LOG,LOG); render();
+  }));
+
+  refreshSelectOptions(orders);
+  renderInbox();
+}
+
+function flash(btn){ const old=btn.textContent; btn.textContent="Copied"; setTimeout(()=>btn.textContent=old,1300); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function escAttr(s){ return esc(s); }
+function describeMsg(m){
+  if(m.type==="order") return `order (${m.items.length} item${m.items.length>1?'s':''}) for ${fmtDate(m.date)}`;
+  if(m.type==="modify") return `changed item in ${m.order_ref}`;
+  if(m.type==="cancel") return `cancelled ${m.order_ref}`;
+  if(m.type==="payment") return `paid ${rupee(m.amount)} toward ${m.order_ref}`;
+  if(m.type==="unclear") return `flagged (high): "${m.said||''}"`;
+  if(m.type==="question") return `flagged (question): "${m.said||''}"`;
+  return m.type;
+}
+
+/* ---------------- form wiring ---------------- */
+const TABS = document.querySelectorAll(".type-tab");
+TABS.forEach(tab=>tab.addEventListener("click",()=>{
+  TABS.forEach(t=>t.setAttribute("aria-pressed", t===tab?"true":"false"));
+  document.querySelectorAll(".type-form").forEach(f=>f.hidden = (f.id !== "form-"+tab.dataset.type));
+}));
+
+// New order: item builder
+let draftItems = [];
+const itemTypeSel = document.getElementById("o-item-type");
+const qtyInput = document.getElementById("o-item-qty");
+const qtyLabel = document.getElementById("o-item-qty-label");
+const eggFieldEl = document.getElementById("o-eggless-field");
+function syncItemFields(){
+  const def = ITEM_DEFS[itemTypeSel.value];
+  if(def.kind==="cake"){ qtyLabel.textContent="Weight (kg)"; qtyInput.step="0.5"; qtyInput.min="0.5"; qtyInput.value="1"; eggFieldEl.hidden=false; }
+  else{ qtyLabel.textContent="Quantity"; qtyInput.step="1"; qtyInput.min="1"; qtyInput.value="1"; eggFieldEl.hidden=true; }
+}
+itemTypeSel.addEventListener("change", syncItemFields); syncItemFields();
+
+function renderChips(){
+  document.getElementById("o-item-chips").innerHTML = draftItems.map((it,i)=>{
+    const d=ITEM_DEFS[it.key];
+    const label = d.kind==="cake" ? `${it.weight}kg ${d.label}${it.eggless?' eggless':''}` : `${it.qty} ${d.label}${it.qty>1?'s':''}`;
+    return `<span class="item-chip">${esc(label)}<button type="button" data-i="${i}" aria-label="remove">×</button></span>`;
+  }).join("");
+  document.querySelectorAll("#o-item-chips button").forEach(b=>b.addEventListener("click",()=>{ draftItems.splice(Number(b.dataset.i),1); renderChips(); }));
+}
+document.getElementById("o-add-item").addEventListener("click",()=>{
+  const key=itemTypeSel.value, def=ITEM_DEFS[key], val=parseFloat(qtyInput.value);
+  if(!val || val<=0) return;
+  if(def.kind==="cake") draftItems.push({key,weight:val,eggless:document.getElementById("o-eggless").checked});
+  else draftItems.push({key,qty:Math.round(val)});
+  renderChips();
+});
+document.querySelectorAll('input[name="o-fulfillment"]').forEach(r=>r.addEventListener("change",()=>{
+  document.getElementById("o-location-field").hidden = (document.querySelector('input[name="o-fulfillment"]:checked').value!=="delivery");
+}));
+document.getElementById("o-date").value = addDays(todayISO(),1);
+
+document.getElementById("form-order").addEventListener("submit", e=>{
+  e.preventDefault();
+  if(!draftItems.length){ alert("Add at least one item first."); return; }
+  const fulfillment = document.querySelector('input[name="o-fulfillment"]:checked').value;
+  const location = fulfillment==="delivery" ? document.getElementById("o-location").value.trim() : "";
+  if(fulfillment==="delivery" && !location){ alert("Add a delivery location."); return; }
+  LOG.push({id:NEXT_ID++, time: new Date().toTimeString().slice(0,5), customer: document.getElementById("o-customer").value.trim(),
+    type:"order", msgDate: todayISO(), date: document.getElementById("o-date").value, items: draftItems.slice(), fulfillment, location});
+  save(STORE_LOG,LOG); save(STORE_NEXTID,NEXT_ID);
+  draftItems=[]; renderChips(); document.getElementById("o-customer").value="";
+  markInboxDoneIfAny();
+  render();
+});
+
+function refreshSelectOptions(orders){
+  const all = Object.values(orders);
+  function fillOrderSelect(sel, customerInputId, filterConfirmedOnly){
+    const cust = document.getElementById(customerInputId).value.trim().toLowerCase();
+    const list = all.filter(o=>o.customer.trim().toLowerCase()===cust && (!filterConfirmedOnly || o.status==="CONFIRMED"));
+    sel.innerHTML = list.map(o=>`<option value="${o.ref}">${o.ref} — ${o.items.map(it=>{const d=ITEM_DEFS[it.key]; return d.kind==="cake"?it.weight+"kg "+d.label:it.qty+" "+d.label;}).join(", ")}</option>`).join("") || `<option value="">(no active orders found)</option>`;
+  }
+  ["m-customer","c-customer","p-customer"].forEach(id=>{
+    document.getElementById(id).oninput = ()=>{
+      if(id==="m-customer") { fillOrderSelect(document.getElementById("m-order"), id, true); fillItemSelect(); }
+      if(id==="c-customer") fillOrderSelect(document.getElementById("c-order"), id, true);
+      if(id==="p-customer") fillOrderSelect(document.getElementById("p-order"), id, true);
+    };
+  });
+  function fillItemSelect(){
+    const ref = document.getElementById("m-order").value;
+    const o = orders[ref];
+    const sel = document.getElementById("m-item");
+    if(!o){ sel.innerHTML=""; return; }
+    sel.innerHTML = o.items.map((it,i)=>{ const d=ITEM_DEFS[it.key]; const label = d.kind==="cake"?`${it.weight}kg ${d.label}`:`${it.qty} ${d.label}`; return `<option value="${i}">${label}</option>`; }).join("");
+    syncModifyValueField();
+  }
+  document.getElementById("m-order").onchange = fillItemSelect;
+  document.getElementById("m-item").onchange = syncModifyValueField;
+  function syncModifyValueField(){
+    const ref = document.getElementById("m-order").value, idx = Number(document.getElementById("m-item").value||0);
+    const o = orders[ref]; if(!o) return;
+    const it = o.items[idx]; if(!it) return;
+    const d = ITEM_DEFS[it.key];
+    const label = document.getElementById("m-newval-label"), input = document.getElementById("m-newval");
+    if(d.kind==="cake"){ label.textContent="New weight (kg)"; input.step="0.5"; input.min="0.5"; input.value=it.weight; }
+    else{ label.textContent="New quantity"; input.step="1"; input.min="1"; input.value=it.qty; }
+  }
+}
+
+document.getElementById("form-modify").addEventListener("submit", e=>{
+  e.preventDefault();
+  const ref = document.getElementById("m-order").value; if(!ref) return;
+  LOG.push({id:NEXT_ID++, time:new Date().toTimeString().slice(0,5), customer:document.getElementById("m-customer").value.trim(),
+    type:"modify", msgDate:todayISO(), order_ref:ref, itemIndex:Number(document.getElementById("m-item").value), newVal:parseFloat(document.getElementById("m-newval").value)});
+  save(STORE_LOG,LOG); save(STORE_NEXTID,NEXT_ID); markInboxDoneIfAny(); render();
+});
+document.getElementById("form-cancel").addEventListener("submit", e=>{
+  e.preventDefault();
+  const ref = document.getElementById("c-order").value; if(!ref) return;
+  LOG.push({id:NEXT_ID++, time:new Date().toTimeString().slice(0,5), customer:document.getElementById("c-customer").value.trim(), type:"cancel", msgDate:todayISO(), order_ref:ref});
+  save(STORE_LOG,LOG); save(STORE_NEXTID,NEXT_ID); markInboxDoneIfAny(); render();
+});
+document.getElementById("form-payment").addEventListener("submit", e=>{
+  e.preventDefault();
+  const ref = document.getElementById("p-order").value; if(!ref) return;
+  LOG.push({id:NEXT_ID++, time:new Date().toTimeString().slice(0,5), customer:document.getElementById("p-customer").value.trim(), type:"payment", msgDate:todayISO(),
+    order_ref:ref, amount:parseFloat(document.getElementById("p-amount").value), method:document.getElementById("p-method").value.trim()});
+  save(STORE_LOG,LOG); save(STORE_NEXTID,NEXT_ID);
+  document.getElementById("form-payment").reset(); markInboxDoneIfAny(); render();
+});
+document.getElementById("form-flag").addEventListener("submit", e=>{
+  e.preventDefault();
+  const priority = document.querySelector('input[name="f-priority"]:checked').value;
+  LOG.push({id:NEXT_ID++, time:new Date().toTimeString().slice(0,5), customer:document.getElementById("f-customer").value.trim(),
+    type: priority==="HIGH"?"unclear":"question", msgDate:todayISO(),
+    said: document.getElementById("f-said").value.trim(), draft: document.getElementById("f-draft").value.trim()});
+  save(STORE_LOG,LOG); save(STORE_NEXTID,NEXT_ID);
+  document.getElementById("form-flag").reset(); markInboxDoneIfAny(); render();
+});
+
+document.getElementById("inbox-split").addEventListener("click", ()=>{
+  const raw = document.getElementById("inbox-paste").value;
+  const lines = raw.split("\n").map(l=>l.trim()).filter(Boolean);
+  lines.forEach(line=>{
+    const m = line.match(/^(\d{1,2}[:.]\d{2}(?:\s*[ap]m)?)\s*[-–]?\s*([A-Za-z][A-Za-z ]*?)\s*:\s*(.+)$/i);
+    const time = m ? m[1] : "", customer = m ? m[2].trim() : "", text = m ? m[3].trim() : line;
+    INBOX.push({id:INBOX_NEXT_ID++, time, customer, raw:text, guess:parseGuess(text), done:false});
+  });
+  save(STORE_INBOX,INBOX); save(STORE_INBOX_NEXTID,INBOX_NEXT_ID);
+  document.getElementById("inbox-paste").value = "";
+  renderInbox();
+});
+
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(!confirm("Clear every logged message? This cannot be undone.")) return;
+  LOG=[]; DISMISSED=[]; NEXT_ID=1;
+  save(STORE_LOG,LOG); save(STORE_DISMISS,DISMISSED); save(STORE_NEXTID,NEXT_ID);
+  render();
+});
+
+render();
+</script>
